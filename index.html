@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selamat Ulang Tahun, Florence 🌸</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #1a0914;
+      color: #fce7f3;
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    .font-cursive { font-family: 'Sacramento', cursive; }
+    
+    .flower-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      animation: floatUp 6s linear forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) rotate(0deg) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+    }
+
+    /* Animasi Lilin */
+    .flame {
+      width: 10px;
+      height: 18px;
+      background: orange;
+      border-radius: 50% 50% 20% 20%;
+      box-shadow: 0 0 10px yellow, 0 0 20px orange;
+      animation: flicker 0.6s infinite alternate;
+      cursor: pointer;
+    }
+    @keyframes flicker {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(1.15); opacity: 1; }
+    }
+    .flame.off { display: none; }
+
+    .step-fade {
+      animation: fadeInStep 0.35s ease-out;
+    }
+    @keyframes fadeInStep {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center relative">
+
+  <!-- Container Hujan Bunga -->
+  <div id="flower-container"></div>
+
+  <!-- Elemen Audio Global (Tetap menyala saat pindah halaman) -->
+  <audio id="bg-music" preload="auto"></audio>
+
+  <!-- 1. DISPLAY LOADING -->
+  <div id="screen-loading" class="fixed inset-0 bg-[#1a0914] z-50 flex flex-col items-center justify-center transition-opacity duration-700">
+    <div class="text-5xl animate-bounce mb-4">🌸</div>
+    <p class="font-cursive text-3xl text-pink-300 tracking-wide text-center px-4">Menyiapkan sesuatu yang spesial untukmu...</p>
+  </div>
+
+  <!-- 2. DISPLAY PIN -->
+  <div id="screen-pin" class="hidden flex flex-col items-center justify-center z-30 min-h-screen w-full max-w-xs px-4">
+    <div class="text-[#f472b6] text-3xl mb-2">🌸</div>
+    <h2 class="text-2xl font-semibold mb-1 text-center">Untuk Sahabatku, Cintaku</h2>
+    <p class="text-xs text-pink-300/70 mb-6">Masukkan kode rahasia kita 🌸</p>
+    
+    <div class="flex gap-3 mb-8">
+      <div id="dot-0" class="w-3 h-3 rounded-full border border-pink-400"></div>
+      <div id="dot-1" class="w-3 h-3 rounded-full border border-pink-400"></div>
+      <div id="dot-2" class="w-3 h-3 rounded-full border border-pink-400"></div>
+      <div id="dot-3" class="w-3 h-3 rounded-full border border-pink-400"></div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4 w-full text-center">
+      <button onclick="pressPin('1')" class="h-14 rounded-full bg-white/5 hover:bg-white/20 text-xl border border-white/10 active:scale-95 transition">1</button>
+      <button onclick="pressPin('2')" class="h-14 rounded-full bg-white/5 hover:bg-white/20 text-xl border border-white/10 active:scale-95 transition">2</button>
+      <button onclick="pressPin('3')" class="h-14 rounded-full bg-white/5 hover:bg-white/20 text-xl border border-white/10 active:scale-95 transition">3</button>
+      <button onclick="pressPin('4')" class="h-14 rounded-full bg-white/5 hover:bg-white/20 text-xl border border-white/10 active:scale-95 transition">4</button>
+      <button onclick="pressPin('5')" class="h-14 rounded-full bg-white/5 hover:bg-white/20 text-xl border border-white/10 active:scale-95 transition">5</button>
+      <button onclick="pressPin('6')" class="h-14 rounded-full bg-white/5 hover:bg-white/20 text-xl border border-white/10 active:scale-95 transition">6</button>
+      <button onclick="pressPin('7')" class="h-14 rounded-full bg-white/5 hover:bg-white/20 text-xl border border-white/10 active:scale-95 transition">7</button>
+      <button onclick="pressPin('8')" class="h-14 rounded-full bg-white/5 hover:bg-white/20 text-xl border border-white/10 active:scale-95 transition">8</button>
+      <button onclick="pressPin('9')" class="h-14 rounded-full bg-white/5 hover:bg-white/20 text-xl border border-white/10 active:scale-95 transition">9</button>
+      <button onclick="clearPin()" class="h-14 rounded-full bg-white/5 hover:bg-white/20 text-sm border border-white/10 active:scale-95 transition">✕</button>
+      <button onclick="pressPin('0')" class="h-14 rounded-full bg-white/5 hover:bg-white/20 text-xl border border-white/10 active:scale-95 transition">0</button>
+      <button onclick="checkPin()" class="h-14 rounded-full bg-blue-500 hover:bg-blue-600 text-white flex items-center justify-center shadow-lg active:scale-95 transition">↵</button>
+    </div>
+  </div>
+
+  <!-- 3. DISPLAY KADO -->
+  <div id="screen-gift" class="hidden flex flex-col items-center justify-center min-h-screen w-full px-4 z-30">
+    <p class="font-cursive text-3xl text-pink-300 mb-6 text-center">Ketuk kotak hadiah untuk membukanya </p>
+    <div onclick="openGift()" class="cursor-pointer text-8xl hover:scale-110 active:scale-95 transition-transform duration-300 filter drop-shadow-[0_0_20px_rgba(244,114,182,0.5)]">
+      🎁
+    </div>
+  </div>
+
+  <!-- 4. DASHBOARD UTAMA -->
+  <main id="main-dashboard" class="hidden w-full max-w-4xl min-h-screen px-4 sm:px-6 pt-5 pb-14 flex flex-col items-center justify-start z-30">
+
+    <!-- MENU BAR ATAS (Tetap tersedia jika ingin lompat cepat) -->
+    <nav class="sticky top-3 z-40 w-full max-w-2xl bg-[#2a0e21]/95 backdrop-blur-md border border-pink-400/20 rounded-full p-1.5 mb-8 shadow-lg flex items-center justify-between gap-1 overflow-x-auto">
+      <button id="nav-cake" onclick="switchTab('step-cake', 'nav-cake')" class="nav-btn flex-1 py-2 px-2.5 rounded-full text-xs font-medium bg-pink-500 text-white transition whitespace-nowrap">
+        🎂 Kue
+      </button>
+      <button id="nav-bouquet" onclick="switchTab('step-bouquet', 'nav-bouquet')" class="nav-btn flex-1 py-2 px-2.5 rounded-full text-xs font-medium text-pink-200 hover:bg-white/10 transition whitespace-nowrap">
+        💐 Bunga
+      </button>
+      <button id="nav-music" onclick="switchTab('step-music', 'nav-music')" class="nav-btn flex-1 py-2 px-2.5 rounded-full text-xs font-medium text-pink-200 hover:bg-white/10 transition whitespace-nowrap">
+        🎵 Lagu
+      </button>
+      <button id="nav-jar" onclick="switchTab('step-jar', 'nav-jar')" class="nav-btn flex-1 py-2 px-2.5 rounded-full text-xs font-medium text-pink-200 hover:bg-white/10 transition whitespace-nowrap">
+        🫙 Toples
+      </button>
+      <button id="nav-photos" onclick="switchTab('step-photos', 'nav-photos')" class="nav-btn flex-1 py-2 px-2.5 rounded-full text-xs font-medium text-pink-200 hover:bg-white/10 transition whitespace-nowrap">
+        📸 Foto
+      </button>
+      <button id="nav-video" onclick="switchTab('step-video', 'nav-video')" class="nav-btn flex-1 py-2 px-2.5 rounded-full text-xs font-medium text-pink-200 hover:bg-white/10 transition whitespace-nowrap">
+        🎬 Video Momen
+      </button>
+    </nav>
+    
+    <!-- TAB 1: KUE & TIUP LILIN -->
+    <section id="step-cake" class="tab-panel step-fade text-center flex flex-col items-center w-full my-auto py-4">
+      <p class="text-xs uppercase tracking-widest text-pink-400 mb-2">🌸 YOUR SPECIAL DAY 🌸</p>
+      <h1 class="font-cursive text-6xl md:text-8xl text-pink-200 mb-2">Happy Birthday Sahabatku</h1>
+      <p class="text-xs text-pink-300/60 tracking-wider mb-8">DECEMBER 19 • THE MOST SPECIAL DAY</p>
+      
+      <div class="relative flex flex-col items-center mt-2">
+        <p id="candle-hint" class="text-xs text-pink-300/80 bg-white/5 px-4 py-1.5 rounded-full mb-4 border border-white/10">Tap semua lilin untuk meniupnya! 🎂</p>
+        
+        <div class="flex gap-4 mb-1">
+          <div class="flex flex-col items-center" onclick="extinguishCandle(this)">
+            <div class="flame"></div>
+            <div class="w-2 h-6 bg-yellow-200 rounded-t"></div>
+          </div>
+          <div class="flex flex-col items-center" onclick="extinguishCandle(this)">
+            <div class="flame"></div>
+            <div class="w-2 h-6 bg-pink-200 rounded-t"></div>
+          </div>
+          <div class="flex flex-col items-center" onclick="extinguishCandle(this)">
+            <div class="flame"></div>
+            <div class="w-2 h-6 bg-blue-200 rounded-t"></div>
+          </div>
+        </div>
+
+        <div class="w-32 h-10 bg-pink-300 rounded-t-lg shadow-inner"></div>
+        <div class="w-44 h-12 bg-pink-400 rounded-t-lg shadow-inner"></div>
+        <div class="w-56 h-14 bg-pink-500 rounded-b-lg shadow-lg"></div>
+      </div>
+
+      <!-- Tombol Lanjutkan (Muncul setelah 3 lilin padam) -->
+      <button id="btn-after-cake" onclick="switchTab('step-bouquet', 'nav-bouquet')" class="hidden mt-9 bg-pink-500 hover:bg-pink-400 text-white font-semibold px-7 py-3 rounded-full shadow-lg animate-bounce transition">
+        Lanjutkan ke Digital Bouquet 💐 →
+      </button>
+    </section>
+
+    <!-- TAB 2: DIGITAL BOUQUET -->
+    <section id="step-bouquet" class="tab-panel hidden step-fade text-center w-full my-auto flex flex-col items-center">
+      <p class="text-xs text-pink-400 tracking-widest mb-1">— MY FIRST GIFT —</p>
+      <h2 class="font-cursive text-4xl text-pink-200 mb-1">Digital Bouquet</h2>
+      <p class="text-xs text-pink-300/60 mb-8">Setiap bunga menyimpan pesan kecil untukmu</p>
+      
+      <div class="relative w-[320px] h-[260px] flex justify-center items-end mb-6">
+        <svg class="absolute inset-0 w-full h-full pointer-events-none z-10" viewBox="0 0 320 260">
+          <path d="M 160 230 Q 110 160 50 90" stroke="#4ade80" stroke-width="4" fill="none" stroke-linecap="round" />
+          <path d="M 160 230 Q 135 150 105 65" stroke="#4ade80" stroke-width="4" fill="none" stroke-linecap="round" />
+          <path d="M 160 230 L 160 50" stroke="#4ade80" stroke-width="4" fill="none" stroke-linecap="round" />
+          <path d="M 160 230 Q 185 150 215 65" stroke="#4ade80" stroke-width="4" fill="none" stroke-linecap="round" />
+          <path d="M 160 230 Q 210 160 270 90" stroke="#4ade80" stroke-width="4" fill="none" stroke-linecap="round" />
+        </svg>
+
+        <div class="absolute left-[32px] top-[68px] z-20 cursor-pointer hover:scale-125 transition" onclick="showFlowerMessage('tulip')">
+          <span class="text-3xl">🌷</span>
+        </div>
+        <div class="absolute left-[89px] top-[42px] z-20 cursor-pointer hover:scale-125 transition" onclick="showFlowerMessage('sunflower')">
+          <span class="text-3xl">🌻</span>
+        </div>
+        <div class="absolute left-[144px] top-[26px] z-20 cursor-pointer hover:scale-125 transition" onclick="showFlowerMessage('rose')">
+          <span class="text-3xl">🌹</span>
+        </div>
+        <div class="absolute left-[199px] top-[42px] z-20 cursor-pointer hover:scale-125 transition" onclick="showFlowerMessage('hibiscus')">
+          <span class="text-3xl">🌺</span>
+        </div>
+        <div class="absolute left-[254px] top-[68px] z-20 cursor-pointer hover:scale-125 transition" onclick="showFlowerMessage('cherry')">
+          <span class="text-3xl">🌸</span>
+        </div>
+
+        <div class="w-28 h-16 bg-pink-400 rounded-b-3xl shadow-lg border-t-4 border-pink-300 z-30 flex items-center justify-center">
+          <span class="text-xs text-pink-900 font-semibold opacity-70">Love</span>
+        </div>
+      </div>
+
+      <div id="flower-msg-box" class="w-full max-w-md bg-white/5 p-4 rounded-xl border border-white/10 text-sm text-pink-200 min-h-[65px] flex items-center justify-center">
+        "Klik salah satu bunga di atas untuk melihat pesannya 🌸"
+      </div>
+
+      <!-- Tombol Lanjutkan -->
+      <button onclick="switchTab('step-music', 'nav-music')" class="mt-8 bg-pink-500 hover:bg-pink-400 text-white font-semibold px-7 py-3 rounded-full shadow-lg transition">
+        Lanjutkan ke Playlist Lagu 🎵 →
+      </button>
+    </section>
+
+    <!-- TAB 3: PLAYLIST -->
+    <section id="step-music" class="tab-panel hidden step-fade w-full max-w-md my-auto flex flex-col items-center">
+      <div class="w-full bg-white/5 p-6 rounded-2xl border border-white/10 text-center">
+        <p class="text-xs text-pink-400 tracking-widest mb-1">— OUR PLAYLIST —</p>
+        <h2 class="font-cursive text-3xl text-pink-200 mb-2">Pilih Lagu Favoritmu</h2>
+        <p class="text-xs text-pink-300/60 mb-6">Klik salah satu lagu di bawah untuk memutarnya</p>
+
+        <div class="space-y-3 text-left">
+          <div onclick="playSong('monokrom.mp3', 'Monokrom', 'Tulus')" class="cursor-pointer bg-white/5 hover:bg-white/10 p-3 rounded-xl border border-white/10 flex justify-between items-center transition">
+            <div>
+              <p class="text-sm font-semibold text-pink-200">🎵 Monokrom</p>
+              <p class="text-xs text-pink-300/60">Tulus</p>
+            </div>
+            <span class="text-xs bg-pink-500/20 text-pink-300 px-2.5 py-1 rounded">Putar</span>
+          </div>
+
+          <div onclick="playSong('multo.mp3', 'Multo', 'Cup of Joe')" class="cursor-pointer bg-white/5 hover:bg-white/10 p-3 rounded-xl border border-white/10 flex justify-between items-center transition">
+            <div>
+              <p class="text-sm font-semibold text-pink-200">🎵 Multo</p>
+              <p class="text-xs text-pink-300/60">Cup of Joe</p>
+            </div>
+            <span class="text-xs bg-pink-500/20 text-pink-300 px-2.5 py-1 rounded">Putar</span>
+          </div>
+
+          <div onclick="playSong('forever young.mp3', 'Forever Young', 'Alphaville')" class="cursor-pointer bg-white/5 hover:bg-white/10 p-3 rounded-xl border border-white/10 flex justify-between items-center transition">
+            <div>
+              <p class="text-sm font-semibold text-pink-200">🎵 Forever Young</p>
+              <p class="text-xs text-pink-300/60">Alphaville</p>
+            </div>
+            <span class="text-xs bg-pink-500/20 text-pink-300 px-2.5 py-1 rounded">Putar</span>
+          </div>
+        </div>
+        <p id="now-playing" class="text-xs text-pink-300 mt-4 italic">Sedang memutar: Belum ada lagu dipilih</p>
+      </div>
+
+      <!-- Tombol Lanjutkan -->
+      <button onclick="switchTab('step-jar', 'nav-jar')" class="mt-8 bg-pink-500 hover:bg-pink-400 text-white font-semibold px-7 py-3 rounded-full shadow-lg transition">
+        Lanjutkan ke Toples Catatan 🫙 →
+      </button>
+    </section>
+
+    <!-- TAB 4: TOPLES (REASONS JAR) -->
+    <section id="step-jar" class="tab-panel hidden step-fade w-full max-w-md my-auto flex flex-col items-center">
+      <div class="w-full bg-white/5 p-6 rounded-2xl border border-white/10 text-center">
+        <p class="text-xs text-pink-400 tracking-widest mb-1">— FROM MY HEART TO YOURS —</p>
+        <h2 class="font-cursive text-3xl text-pink-200 mb-1">Reasons I'm Grateful To Know You</h2>
+        <p class="text-xs text-pink-300/60 mb-4">Kocok toples dan ambil sebuah catatan 🫙</p>
+
+        <div class="text-5xl mb-3 cursor-pointer hover:scale-110 transition" onclick="shakeJar()">🫙</div>
+
+        <div id="jar-message" class="bg-white/5 p-4 rounded-xl border border-white/10 text-sm text-pink-100 min-h-[60px] flex items-center justify-center mb-4 italic">
+          "Ketuk tombol di bawah untuk mengambil catatan dari toples..."
+        </div>
+
+        <button onclick="shakeJar()" class="bg-pink-500/20 hover:bg-pink-500/30 text-pink-200 text-xs px-4 py-2 rounded-full border border-pink-500/30 transition">
+          🫙 Kocok toplesnya
+        </button>
+      </div>
+
+      <!-- Tombol Lanjutkan -->
+      <button onclick="switchTab('step-photos', 'nav-photos')" class="mt-8 bg-pink-500 hover:bg-pink-400 text-white font-semibold px-7 py-3 rounded-full shadow-lg transition">
+        Lanjutkan ke Galeri Foto 📸 →
+      </button>
+    </section>
+
+    <!-- TAB 5: GALERI FOTO (8 FOTO) -->
+    <section id="step-photos" class="tab-panel hidden step-fade w-full flex flex-col items-center">
+      <div class="text-center mb-8">
+        <p class="text-xs text-pink-400 tracking-widest">— MEMORIES —</p>
+        <h2 class="font-cursive text-4xl text-pink-200">Galeri Kenangan Kita (8 Foto)</h2>
+        <p class="text-xs text-pink-300/60 mt-1">Ketuk setiap kartu untuk membuka fotonya</p>
+      </div>
+
+      <div id="photo-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full"></div>
+
+      <!-- Tombol Lanjutkan -->
+      <button onclick="switchTab('step-video', 'nav-video')" class="mt-10 bg-pink-500 hover:bg-pink-400 text-white font-semibold px-7 py-3 rounded-full shadow-lg transition">
+        Lanjutkan ke Video Momen 🎬 →
+      </button>
+    </section>
+
+    <!-- TAB 6: VIDEO MOMEN & THANK YOU -->
+    <section id="step-video" class="tab-panel hidden step-fade w-full max-w-xl my-auto text-center flex flex-col items-center">
+      <div class="mb-6">
+        <p class="text-xs text-pink-400 tracking-widest">— VIDEO MOMENTS —</p>
+        <h2 class="font-cursive text-4xl text-pink-200">Video Momen Kita</h2>
+        <p class="text-xs text-pink-300/60 mt-1">Cuplikan kecil penuh cerita dan tawa</p>
+      </div>
+
+      <div class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur-md">
+        <video id="moment-video" controls playsinline preload="metadata" class="w-full max-h-[460px] rounded-xl bg-black/60 mx-auto">
+          <source src="cintaku.mp4" type="video/mp4">
+          Browser kamu belum mendukung pemutar video ini.
+        </video>
+        <p class="font-cursive text-2xl text-pink-200 mt-3">Momen Spesial Bareng Kamu </p>
+      </div>
+
+      <!-- Tombol Lanjutkan ke Ucapan Penutup -->
+      <button onclick="switchTab('step-thanks', 'nav-video')" class="mt-8 bg-pink-500 hover:bg-pink-400 text-white font-semibold px-7 py-3 rounded-full shadow-lg transition">
+        Lanjutkan ke Pesan Terakhir 💖 →
+      </button>
+    </section>
+
+   <!-- TAB 7: THANK YOU (HALAMAN PENUTUP) -->
+    <section id="step-thanks" class="tab-panel hidden step-fade w-full max-w-xl my-auto text-center py-10 flex flex-col items-center">
+      <div class="text-5xl mb-4 animate-bounce">💖</div>
+      <h2 class="font-cursive text-6xl text-pink-200 mb-4">Thank You, for everything.</h2>
+      <p class="text-sm text-pink-300/80 max-w-md px-4 leading-relaxed mb-6">
+       "Persahabatan kita bukan tentang siapa yang paling sempurna, tapi tentang siapa yang tetap tinggal setelah tahu seluruh kekurangan satu sama lain. Terima kasih sudah selalu ada di setiap tawa dan air mataku, dari hatiku untuk hatimu."
+      </p>
+
+      <!-- KARTU TAMBAHAN: LINK TIKTOK UCAPAN SAHABAT -->
+      <div class="w-full max-w-md bg-white/5 border border-pink-400/30 p-5 rounded-2xl mb-8 backdrop-blur-md shadow-lg">
+        <p class="text-xs text-pink-400 tracking-widest uppercase mb-1">✨ Spesial Untukmu ✨</p>
+        <p class="text-sm text-pink-100 mb-4">
+          Masih banyak doa dan ucapan buat kamu di sini, tonton sampai habis ya! 🥹🤍
+        </p>
+        <a href="https://www.tiktok.com/@aries_sadgirl/video/7256712209051421957?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" 
+           class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white text-sm font-semibold px-6 py-3 rounded-full shadow-lg transition transform hover:scale-105 active:scale-95">
+          <span>🎵 Buka Video Ucapan di TikTok</span>
+          <span>↗</span>
+        </a>
+      </div>
+
+      <!-- Tombol Ulangi dari Awal -->
+      <button onclick="switchTab('step-cake', 'nav-cake')" class="bg-white/10 hover:bg-white/20 text-pink-200 text-xs font-medium px-6 py-2.5 rounded-full border border-white/10 transition">
+        ↺ Ulangi dari Awal
+      </button>
+    </section>
+
+  </main>
+
+  <!-- SCRIPT LOGIKA LENGKAP -->
+  <script>
+    const TARGET_PIN = "1234";
+    let currentPin = "";
+
+    setTimeout(() => {
+      const loading = document.getElementById('screen-loading');
+      loading.style.opacity = '0';
+      setTimeout(() => {
+        loading.style.display = 'none';
+        document.getElementById('screen-pin').classList.remove('hidden');
+      }, 700);
+    }, 2500);
+
+    function pressPin(num) {
+      if (currentPin.length < 4) {
+        currentPin += num;
+        updateDots();
+      }
+    }
+
+    function clearPin() {
+      currentPin = "";
+      updateDots();
+    }
+
+    function updateDots() {
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        if (i < currentPin.length) {
+          dot.classList.add('bg-pink-400');
+        } else {
+          dot.classList.remove('bg-pink-400');
+        }
+      }
+    }
+
+    function checkPin() {
+      if (currentPin === TARGET_PIN) {
+        document.getElementById('screen-pin').classList.add('hidden');
+        document.getElementById('screen-gift').classList.remove('hidden');
+      } else {
+        alert('PIN Salah! Masukkan angka 1234 😜');
+        clearPin();
+      }
+    }
+
+    function openGift() {
+      document.getElementById('screen-gift').classList.add('hidden');
+      document.getElementById('main-dashboard').classList.remove('hidden');
+      triggerFlowerShower();
+    }
+
+    // Pindah Halaman (Baik lewat tombol "Lanjutkan" di bawah maupun menu bar atas)
+    function switchTab(panelId, navId) {
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      document.getElementById(panelId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-pink-500', 'text-white');
+        btn.classList.add('text-pink-200', 'hover:bg-white/10');
+      });
+
+      const activeBtn = document.getElementById(navId);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-pink-200', 'hover:bg-white/10');
+        activeBtn.classList.add('bg-pink-500', 'text-white');
+      }
+
+      if (panelId !== 'step-video') {
+        const vid = document.getElementById('moment-video');
+        if (vid) vid.pause();
+      }
+
+      if (panelId === 'step-thanks') {
+        triggerFlowerShower();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function triggerFlowerShower() {
+      const container = document.getElementById('flower-container');
+      const flowers = ['🌸', '🌺', '🌻', '🌹', '🌷', '💐'];
+      for (let i = 0; i < 40; i++) {
+        const flower = document.createElement('div');
+        flower.className = 'flower-particle text-3xl';
+        flower.innerText = flowers[Math.floor(Math.random() * flowers.length)];
+        flower.style.left = Math.random() * 95 + 'vw';
+        flower.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        container.appendChild(flower);
+        setTimeout(() => flower.remove(), 6000);
+      }
+    }
+
+    // Tiup lilin -> otomatis munculkan tombol Lanjutkan setelah semua lilin padam
+    function extinguishCandle(element) {
+      const flame = element.querySelector('.flame');
+      if (flame) flame.classList.add('off');
+
+      const remainingFlames = document.querySelectorAll('#step-cake .flame:not(.off)');
+      if (remainingFlames.length === 0) {
+        triggerFlowerShower();
+        const hint = document.getElementById('candle-hint');
+        if (hint) hint.innerText = 'Yeay! Semua lilin sudah ditiup 🎉';
+        const nextBtn = document.getElementById('btn-after-cake');
+        if (nextBtn) nextBtn.classList.remove('hidden');
+      }
+    }
+
+    function showFlowerMessage(type) {
+      const box = document.getElementById('flower-msg-box');
+      const messages = {
+        'tulip': '"Kamu secantik bunga tulip di musim semi, segar dan penuh harapan baru."',
+        'sunflower': '"Kamu bagai bunga matahari, selalu terang dan membawa kehangatan ke mana pun kamu pergi."',
+        'rose': '"Seperti mawar merah, kehadiranmu membuat setiap hari terasa penuh cinta dan keindahan."',
+        'hibiscus': '"Senyumanmu seindah bunga tropis yang selalu mekar ceria mencerahkan hariku."',
+        'cherry': '"Kehadiranmu melambangkan kelembutan dan kebahagiaan yang melengkapi hidupku."'
+      };
+      box.innerText = messages[type];
+      triggerFlowerShower();
+    }
+
+    function playSong(filename, title, artist) {
+      const musicPlayer = document.getElementById('bg-music');
+      const nowPlaying = document.getElementById('now-playing');
+      
+      musicPlayer.src = filename;
+      musicPlayer.play().then(() => {
+        nowPlaying.innerText = `Sedang memutar: ${title} - ${artist} 🎵`;
+      }).catch(error => {
+        alert("Gagal memutar lagu. Pastikan file '" + filename + "' sudah ada di folder yang sama dengan ultah.html!");
+      });
+    }
+
+    const jarMessages = [
+      "Kamu selalu tahu cara membuatku tersenyum bahkan di hari yang melelahkan.",
+      "Cara kamu tertawa adalah suara terindah yang pernah aku dengar.",
+      "Kamu adalah pendengar yang paling baik dan penuh perhatian.",
+      "Semangat dan kerja kerasmu selalu menginspirasi diriku.",
+      "Bersamamu, tempat asing terasa seperti rumah."
+    ];
+    let jarIndex = 0;
+    function shakeJar() {
+      const jarBox = document.getElementById('jar-message');
+      jarBox.innerText = `"${jarMessages[jarIndex]}"`;
+      jarIndex = (jarIndex + 1) % jarMessages.length;
+    }
+
+  const daftarFoto = [
+      { file: "image/bil.jpeg", judul: "Sahabat terbaikku 🌿" },
+      { file: "image/bila.jpeg", judul: "Sahabat terbaikku ✌️" },
+      { file: "image/cintt.jpeg", judul: "Sahabat terbaikku 🎂" },
+      { file: "image/loop.jpeg", judul: "Sahabat terbaikku 🌤️" },
+      { file: "image/bel.jpeg", judul: "Sahabat terbaikku 🤍" },
+      { file: "image/kmu.jpeg", judul: "Sahabat terbaikku 🍢" },
+      { file: "image/cinta.jpeg", judul: "Sahabat terbaikku 🫶" },
+      { file: "image/bbl.jpeg", judul: "Sahabat terbaikku 🌸" }
+    ];
+
+    const photoGrid = document.getElementById('photo-grid');
+    photoGrid.className = "grid grid-cols-2 md:grid-cols-4 gap-4 w-full";
+
+    daftarFoto.forEach((item, index) => {
+      const i = index + 1;
+      const card = document.createElement('div');
+      card.className = 'bg-white/5 border border-white/10 p-3 rounded-xl flex flex-col items-center cursor-pointer hover:border-pink-400/40 transition';
+      card.onclick = function() { revealPhoto(this); };
+      card.innerHTML = `
+        <div class="placeholder-box w-full aspect-[3/4] bg-white/5 rounded-lg flex flex-col items-center justify-center text-pink-300/50 p-2 text-center">
+          <span class="text-2xl mb-1">📷</span>
+          <span class="text-xs">Ketuk untuk mengungkap foto ${i}</span>
+        </div>
+        <img src="${item.file}" alt="${item.judul}" class="hidden w-full aspect-[3/4] object-contain bg-black/20 rounded-lg mb-2">
+        <p class="font-cursive text-xl md:text-2xl text-pink-200 mt-1 text-center">${item.judul}</p>
+      `;
+      photoGrid.appendChild(card);
+    });
+
+    function revealPhoto(card) {
+      const box = card.querySelector('.placeholder-box');
+      const img = card.querySelector('img');
+      if (box && img) {
+        box.classList.add('hidden');
+        img.classList.remove('hidden');
+      }
+    }
+
+    const momentVideo = document.getElementById('moment-video');
+    if (momentVideo) {
+      momentVideo.addEventListener('play', () => {
+        const musicPlayer = document.getElementById('bg-music');
+        if (musicPlayer && !musicPlayer.paused) {
+          musicPlayer.pause();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
